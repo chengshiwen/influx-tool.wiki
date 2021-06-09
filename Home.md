@@ -63,11 +63,11 @@ Flags:
 - `-p, --password`: 密码
 - `-s, --ssl`: ssl 设置，针对启用了 ssl 的 influxdb 或 influx proxy
 - `-r, --regexp`: 要清除的 measurement 的正则表达式，默认为空（全部）
-- `-m, --max-limit`: 返回 show measurements 结果的前 <m> 个 measurement，默认为 `0`，不限制
-- `-S, --show-num`: show measurements 后默认打印前 <S> 个 measurement，默认为 `10`
+- `-m, --max-limit`: 返回 show measurements 结果的前 `<m>` 个 measurement，默认为 `0`，不限制
+- `-S, --show-num`: show measurements 后默认打印前 `<S>` 个 measurement，默认为 `10`
 - `-D, --drop-num`: 每个 worker 线程同时清除的 measurement 的个数，默认为 `1`
 - `-w, --worker`: worker 线程数，默认为 `10`
-- `-n, --progress`: 每清除 <n> 个 measurement 时打印进度，默认为 `10`
+- `-n, --progress`: 每清除 `<n>` 个 measurement 时打印进度，默认为 `10`
 - `-C, --cleanup`: 是否要清除 measurements，默认不清除（执行它之前请谨慎确认）
 
 注意：当 host 和 port 填写为 influx proxy 的地址时，请保持 `--drop-num` 为 1
