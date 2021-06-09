@@ -1,1 +1,201 @@
-Welcome to the influx-tool wiki!
+# Influx Tool 说明文档 v0.2.0
+
+Influx Tool 是 [InfluxDB](https://docs.influxdata.com/influxdb/v1.8/) 和 [Influx Proxy](https://github.com/chengshiwen/influx-proxy) 的工具集合，提供高性能的数据迁移（如扩缩容、重新平衡）、数据清理、数据压缩等工具命令
+
+## 使用说明
+
+```
+$ influx-tool --help
+
+influx tool for influxdb and influx-proxy
+
+Usage:
+  influx-tool [command]
+
+Available Commands:
+  cleanup     Cleanup measurements with regexp
+  compact     Compact the all shards fully
+  help        Help about any command
+  transfer    Transfer influxdb persist data on disk from one to another
+
+Flags:
+  -h, --help      help for influx-tool
+  -v, --version   version for influx-tool
+
+Use "influx-tool [command] --help" for more information about a command
+```
+
+## 清理命令
+
+清理 measurements，支持正则表达式
+
+```
+$ influx-tool cleanup --help
+
+Cleanup measurements with regexp
+
+Usage:
+  influx-tool cleanup [flags]
+
+Flags:
+  -H, --host string       host to connect to (default "127.0.0.1")
+  -P, --port int          port to connect to (default 8086)
+  -d, --database string   database to connect to the server (required)
+  -u, --username string   username to connect to the server
+  -p, --password string   password to connect to the server
+  -s, --ssl               use https for requests
+  -r, --regexp string     regular expression of measurements to clean (default "", all)
+  -m, --max-limit int     max limit to show measurements (default 0, no limit)
+  -S, --show-num int      measurement number to show when show measurements (default 10)
+  -D, --drop-num int      measurement number to drop per worker (default 1)
+  -w, --worker int        number of concurrent workers to cleanup (default 10)
+  -n, --progress int      print progress after every <n> measurements cleanup (default 10)
+  -C, --cleanup           confirm cleanup the measurements (be cautious before doing it)
+  -h, --help              help for cleanup
+```
+
+选项说明
+
+- `-H, --host`: host，默认为 `127.0.0.1`
+- `-P, --port`: 端口，默认为 `8086`
+- `-d, --database`: 数据库，必须
+- `-u, --username`: 用户
+- `-p, --password`: 密码
+- `-s, --ssl`: ssl 设置，针对启用了 ssl 的 influxdb 或 influx proxy
+- `-r, --regexp`: 要清除的 measurement 的正则表达式，默认为空（全部）
+- `-m, --max-limit`: 返回 show measurements 结果的前 <m> 个 measurement，默认为 `0`，不限制
+- `-S, --show-num`: show measurements 后默认打印前 <S> 个 measurement，默认为 `10`
+- `-D, --drop-num`: 每个 worker 线程同时清除的 measurement 的个数，默认为 `1`
+- `-w, --worker`: worker 线程数，默认为 `10`
+- `-n, --progress`: 每清除 <n> 个 measurement 时打印进度，默认为 `10`
+- `-C, --cleanup`: 是否要清除 measurements，默认不清除（执行它之前请谨慎确认）
+
+注意：当 host 和 port 填写为 influx proxy 的地址时，请保持 `--drop-num` 为 1
+
+## 压缩命令
+
+压缩指定 db 和 rp 下的所有 shard，优化重复数据和错误数据，节约磁盘空间
+
+```
+$influx-tool compact --help
+
+Compact the all shards fully
+
+Usage:
+  influx-tool compact [flags]
+
+Flags:
+  -p, --path string   path of shard to be compacted like /path/to/influxdb/data/db/rp (required)
+  -f, --force         force compaction without prompting (default: false)
+  -w, --worker int    number of concurrent workers to compact (default: 0, unlimited)
+  -h, --help          help for compact
+```
+
+选项说明
+
+- `-p, --path`: 要压缩的分片路径，如 `/path/to/influxdb/data/db/rp`，必须
+- `-f, --force`: 在没有提示的情况下强制压缩，默认弹出提示
+- `-w, --worker`: 压缩的并发 worker 数量，默认为 `0` (无限制)，非 0 时该值越大压缩越快
+
+## 迁移命令
+
+迁移 influxdb 持久化数据，高性能且无须 influxdb 启动
+
+```
+$ influx-tool transfer --help
+
+Transfer influxdb persist data on disk from one to another
+
+Usage:
+  influx-tool transfer [flags]
+
+Flags:
+  -s, --source-dir string         source influxdb directory containing meta, data and wal (required)
+  -t, --target-dir string         target influxdb directory containing meta, data and wal (required)
+  -d, --database string           database name (required)
+  -r, --retention-policy string   retention policy (default "autogen")
+      --duration duration         retention policy duration (default: 0)
+      --shard-duration duration   retention policy shard duration (default 168h0m0s)
+  -S, --start string              start time to transfer (RFC3339 format, optional)
+  -E, --end string                end time to transfer (RFC3339 format, optional)
+  -w, --worker int                number of concurrent workers to transfer (default: 0, unlimited)
+      --skip-tsi                  skip building TSI index on disk (default: false)
+  -n, --node-total int            total number of node in target circle (default 1)
+  -i, --node-index intset         index of node in target circle delimited by comma, [0, node-total) (default: all)
+  -k, --hash-key string           hash key for influx proxy, valid options are idx or exi (default "idx")
+  -h, --help                      help for transfer
+```
+
+选项说明
+
+- `-s, --source-dir`: 来源 influxdb 目录，其包含 meta, data and wal，必须
+- `-t, --target-dir`: 目标 influxdb 目录，其包含 meta, data and wal，必须
+- `-d, --database`: 数据库名称，必须
+- `-r, --retention-policy`: 保留策略名称，默认为 `autogen`
+- `--duration`: 保留策略的时长，默认为 `0`，即全部保留，一般不用设置
+- `--shard-duration`: 保留策略的 shard 分组时长，默认为 `168h0m0s`，即一周，一般不用设置
+- `-S, --start`: 迁移数据的起始时间，RFC3339 格式(如 `2017-12-08T00:00:00.00Z` 和 `2017-12-08T00:08:00.00+08:00`)，可选
+- `-E, --end`: 迁移数据的结束时间，RFC3339 格式(如 `2017-12-08T00:00:00.00Z` 和 `2017-12-08T00:08:00.00+08:00`)，可选
+- `-w, --worker`: 迁移的并发 worker 数量，默认为 `0` (无限制)，非 0 时该值越大迁移越快
+- `--skip-tsi`: 跳过构建磁盘的 TSI 索引，当 `index-version = inmem` 时需要开启此选项，默认为 `false`
+- `-n, --node-total`: 需要迁移的目标 circle 中的 influxdb 节点的总数量，默认为 `1`
+- `-i, --node-index`: 需要迁移的目标 circle 中的 influxdb 节点的指定索引，以英文逗号分隔，要求范围 `[0, node-total)`，默认为所有
+- `-k, --hash-key`: influx proxy 的 hash key，可选项为 `idx` 或 `exi`，默认为 `idx`
+
+### 迁移要求
+
+- 停止所有 influxdb 实例
+- 迁移后的 influx-proxy 版本 >= 2.4.7，建议使用最新版本 2.5.5，要求 `hash_key` 为 `idx` 或 `exi`
+
+### 使用示例
+
+[[image/influx-tool-transfer.png]]
+
+假如原来有 influxdb 集群有 2 个 circle，选择一个数据最全的 circle，假设它有 3 influxdb 实例，分别对应以下 3 个数据持久化目录（以下目录仅为参考，以实际目录为准）：
+
+```
+/data/source-1/influxdb
+/data/source-2/influxdb
+/data/source-3/influxdb
+```
+
+我们要迁移到新的 influxdb 集群，假设第一个 circle 有 4 个 influxdb，迁移的数据库名称为 db，默认的保留策略为 autogen，数据全部迁移，假设用 8 个 worker 线程同时迁移，则需要执行以下命令：
+
+```bash
+./influx-tools transfer -source-dir /data/source-1/influxdb -target-dir /data/target/influxdb -database db -node-total 4 -worker 8
+./influx-tools transfer -source-dir /data/source-2/influxdb -target-dir /data/target/influxdb -database db -node-total 4 -worker 8
+./influx-tools transfer -source-dir /data/source-3/influxdb -target-dir /data/target/influxdb -database db -node-total 4 -worker 8
+
+./influx-tools compact -path /data/target/influxdb-0/data/db/autogen -force -worker 8
+./influx-tools compact -path /data/target/influxdb-1/data/db/autogen -force -worker 8
+./influx-tools compact -path /data/target/influxdb-2/data/db/autogen -force -worker 8
+./influx-tools compact -path /data/target/influxdb-3/data/db/autogen -force -worker 8
+```
+
+前 3 条命令将老的 3 个 influxdb 数据迁移到 `/data/target/influxdb` 目录下，生成以下 4 个新的 influxdb 数据目录，其顺序和 `proxy.json` 中对应的 backends 顺序一致（以下目录仅为参考，以实际目录为准）：
+
+```
+/data/target/influxdb-0
+/data/target/influxdb-1
+/data/target/influxdb-2
+/data/target/influxdb-3
+```
+
+**注意**：因为 `/data/target/influxdb` 是同一个目录，因此必须在同一台机器上执行，最好将 `/data/source-1/influxdb`、`/data/source-2/influxdb`、`/data/source-3/influxdb` 放到同一机器上；或者依次将 `/data/target/influxdb`  拷贝到 `/data/source-n/influxdb` 所在机器上
+
+后 4 条命令是对迁移后的数据进行压缩优化，例如重复数据、错误数据的优化，当然不执行也不会有问题
+
+当第 1 个 circle 迁移完成后，第 2 个 circle 如果 backend 数量和第 1 个 circle 一致，则直接复制第 1 个 circle 的所有 influxdb 持久化数据到第 2 个 circle 即可
+
+### 迁移流程
+
+1. 搭建好新的 influx-proxy 和 influxdb 集群，要求 influx-proxy 的 `hash_key` 为 `idx`
+2. 启动新集群并验证 influx-proxy 的 `/health` 接口，检查集群是否健康
+3. 停止新集群的所有 influxdb 实例，并且删除对应的数据持久化目录（包含 meta, data, wal 的目录），但不要停止 influx-proxy
+4. 修改数据源配置的老 influx-proxy 地址为新的 influx-proxy 的地址，数据将写入到新的集群，这些数据会被新 influx-proxy 缓存到本地（如果能停止数据源则最好，可以保证绝对不丢数据）
+5. 确保老集群的 influx-proxy 的 data 目录下，所有 .dat 文件大小已经为 0
+6. 停止老集群的所有 influx-proxy 和 influxdb 实例
+7. 执行数据迁移，参考使用示例
+8. 将迁移生成后的目录移动到新集群对应 influxdb 实例的数据持久化目录
+9. 启动所有新集群的 influxdb 实例
+10. 验证数据完整性，例如每个 db 对应的 measurement 数量是否新老一致，挑选 1 个 measurement 检查时间跨度是否一致等
