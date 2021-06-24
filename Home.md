@@ -145,7 +145,7 @@ Flags:
 ### 迁移要求
 
 - 停止所有 influxdb 实例
-- 迁移后的 influx-proxy 版本 >= 2.4.7，建议使用最新版本 2.5.5，要求 `hash_key` 为 `idx` 或 `exi`
+- 迁移后的 [influx-proxy](https://github.com/chengshiwen/influx-proxy) 版本 >= 2.4.7，建议使用最新版本 [2.5.6](https://github.com/chengshiwen/influx-proxy/releases/tag/v2.5.6)，要求 `hash_key` 为 `idx` 或 `exi`
 
 ### 使用示例
 
