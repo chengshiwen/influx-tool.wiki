@@ -15,7 +15,9 @@ Usage:
 Available Commands:
   cleanup     Cleanup measurements with regexp
   compact     Compact the all shards fully
+  export      Export tsm files into InfluxDB line protocol format
   help        Help about any command
+  import      Import a previous export from file
   transfer    Transfer influxdb persist data on disk from one to another
 
 Flags:
@@ -43,14 +45,14 @@ Flags:
   -d, --database string   database to connect to the server (required)
   -u, --username string   username to connect to the server
   -p, --password string   password to connect to the server
-  -s, --ssl               use https for requests
+  -s, --ssl               use https for requests (default: false)
   -r, --regexp string     regular expression of measurements to clean (default "", all)
   -m, --max-limit int     max limit to show measurements (default 0, no limit)
   -S, --show-num int      measurement number to show when show measurements (default 10)
   -D, --drop-num int      measurement number to drop per worker (default 1)
   -w, --worker int        number of concurrent workers to cleanup (default 10)
   -n, --progress int      print progress after every <n> measurements cleanup (default 10)
-  -C, --cleanup           confirm cleanup the measurements (be cautious before doing it)
+  -C, --cleanup           confirm cleanup the measurements (be cautious before doing it, default: false)
   -h, --help              help for cleanup
 ```
 
@@ -61,14 +63,14 @@ Flags:
 - `-d, --database`: 数据库，必须
 - `-u, --username`: 用户
 - `-p, --password`: 密码
-- `-s, --ssl`: ssl 设置，针对启用了 ssl 的 influxdb 或 influx proxy
+- `-s, --ssl`: ssl 设置，针对启用了 ssl 的 influxdb 或 influx proxy，默认为 `false`
 - `-r, --regexp`: 要清除的 measurement 的正则表达式，默认为空（全部）
 - `-m, --max-limit`: 返回 show measurements 结果的前 `<m>` 个 measurement，默认为 `0`，不限制
 - `-S, --show-num`: show measurements 后默认打印前 `<S>` 个 measurement，默认为 `10`
 - `-D, --drop-num`: 每个 worker 线程同时清除的 measurement 的个数，默认为 `1`
 - `-w, --worker`: worker 线程数，默认为 `10`
 - `-n, --progress`: 每清除 `<n>` 个 measurement 时打印进度，默认为 `10`
-- `-C, --cleanup`: 是否要清除 measurements，默认不清除（执行它之前请谨慎确认）
+- `-C, --cleanup`: 是否要清除 measurements，默认不清除（执行它之前请谨慎确认，默认为 `false`）
 
 注意：当 host 和 port 填写为 influx proxy 的地址时，请保持 `--drop-num` 为 1
 
@@ -77,7 +79,7 @@ Flags:
 压缩指定 db 和 rp 下的所有 shard，优化重复数据和错误数据，节约磁盘空间
 
 ```
-$influx-tool compact --help
+$ influx-tool compact --help
 
 Compact the all shards fully
 
@@ -96,6 +98,82 @@ Flags:
 - `-p, --path`: 要压缩的分片路径，如 `/path/to/influxdb/data/db/rp`，必须
 - `-f, --force`: 在没有提示的情况下强制压缩，默认弹出提示
 - `-w, --worker`: 压缩的并发 worker 数量，默认为 `0` (无限制)，非 0 时该值越大压缩越快
+
+### 导出命令
+
+导出持久化 tsm 文件为 InfluxDB line protocol 格式
+
+```
+$ influx-tool export --help
+
+Export tsm files into InfluxDB line protocol format
+
+Usage:
+  influx-tool export [flags]
+
+Flags:
+  -D, --datadir string                   data storage path (required)
+  -W, --waldir string                    wal storage path (required)
+  -o, --out string                       '-' for standard out or the destination file to export to (default "./export")
+  -d, --database string                  database to export without _internal (default: all)
+  -r, --retention-policy string          retention policy to export (require database)
+  -m, --measurement stringArray          measurement to export, can be set multiple times (require database, default: all)
+  -M, --regexp-measurement stringArray   regexp measurement to export, can be set multiple times (require database, default: all)
+  -S, --start string                     start time to export (RFC3339 format, optional)
+  -E, --end string                       end time to export (RFC3339 format, optional)
+  -l, --lponly                           only export line protocol (default: false)
+  -c, --compress                         compress the output (default: false)
+  -h, --help                             help for export
+```
+
+选项说明
+
+- `-D, --datadir`: data 存储路径，必须
+- `-W, --waldir`: wal 存储路径，必须
+- `-o, --out`: 导出的目标文件，`-` 表示 `stdout`，默认为 `./export`
+- `-d, --database`: 导出的数据库，不含 `_internal`，默认为全部
+- `-r, --retention-policy`: 导出的保留策略，须指定 `database`
+- `-m, --measurement`: 导出的 measurement，可以设置多次，须指定 `database`
+- `-M, --regexp-measurement`: 导出的 regex measurement，可以设置多次，须指定 `database`
+- `-S, --start`: 迁移数据的起始时间，RFC3339 格式(如 `2017-12-08T00:00:00.00Z` 和 `2017-12-08T00:08:00.00+08:00`)，可选
+- `-E, --end`: 迁移数据的结束时间，RFC3339 格式(如 `2017-12-08T00:00:00.00Z` 和 `2017-12-08T00:08:00.00+08:00`)，可选
+- `-l, --lponly`: 只导出 line protocol 格式，不包括 DDL 和 DML 注释，默认为 `false`
+- `-c, --compress`: 压缩输出文件，默认为 `false`
+
+### 导入命令
+
+```
+$ influx-tool import --help
+
+Import a previous export from file
+
+Usage:
+  influx-tool import [flags]
+
+Flags:
+  -H, --host string       host to connect to (default "127.0.0.1")
+  -P, --port int          port to connect to (default 8086)
+  -u, --username string   username to connect to the server
+  -p, --password string   password to connect to the server
+  -s, --ssl               use https for requests (default: false)
+  -f, --path string       path to the file to import (required)
+  -c, --compressed        set to true if the import file is compressed (default: false)
+      --pps int           points per second the import will allow (default: 0, unlimited)
+  -h, --help              help for import
+```
+
+选项说明
+
+- `-H, --host`: host，默认为 `127.0.0.1`
+- `-P, --port`: 端口，默认为 `8086`
+- `-u, --username`: 用户
+- `-p, --password`: 密码
+- `-s, --ssl`: ssl 设置，针对启用了 ssl 的 influxdb 或 influx proxy，默认为 `false`
+- `-f, --path`: 导入文件的路径，必须
+- `-c, --compressed`: 当导入文件被压缩时需要设置为 `true`，默认为 `false`
+- `--pps`: 每秒导入的点数，默认为 `0` (无限制)
+
+注意：导入文件必须是 influx-tool export 未指定 `--lponly` 时生成的导出文件
 
 ## 迁移命令
 
