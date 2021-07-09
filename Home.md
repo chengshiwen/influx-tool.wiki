@@ -280,16 +280,16 @@ Flags:
 
 ### 发版日志
 
-#### 0.2.0
-
-- 添加 cleanup 命令
-- 添加 compact 命令
-- 添加 transfer 命令
-- transfer 命令: 修复 panic: keys must be added in sorted order
-
-#### 0.3.0
+#### v0.3.0
 
 - 添加 export 命令
 - 添加 import 命令
 - export 命令: 支持 --measurement 和 --regexp-measurement 用于导出特定 measurement
 - transfer 命令: 修复 slice bounds out of range in series_cursor next
+
+#### v0.2.0
+
+- 添加 cleanup 命令
+- 添加 compact 命令
+- 添加 transfer 命令
+- transfer 命令: 修复 panic: keys must be added in sorted order
