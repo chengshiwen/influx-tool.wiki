@@ -1,4 +1,4 @@
-# Influx Tool 说明文档 v0.2.0
+# Influx Tool 说明文档 v0.3.0
 
 Influx Tool 是 [InfluxDB](https://docs.influxdata.com/influxdb/v1.8/) 和 [Influx Proxy](https://github.com/chengshiwen/influx-proxy) 的工具集合，提供高性能的数据迁移（如扩缩容、重新平衡）、数据清理、数据压缩等工具命令
 
@@ -277,3 +277,19 @@ Flags:
 8. 将迁移生成后的目录移动到新集群对应 influxdb 实例的数据持久化目录
 9. 启动所有新集群的 influxdb 实例
 10. 验证数据完整性，例如每个 db 对应的 measurement 数量是否新老一致，挑选 1 个 measurement 检查时间跨度是否一致等
+
+### 发版日志
+
+#### 0.2.0
+
+- 添加 cleanup 命令
+- 添加 compact 命令
+- 添加 transfer 命令
+- transfer 命令: 修复 panic: keys must be added in sorted order
+
+#### 0.3.0
+
+- 添加 export 命令
+- 添加 import 命令
+- export 命令: 支持 --measurement 和 --regexp-measurement 用于导出特定 measurement
+- transfer 命令: 修复 slice bounds out of range in series_cursor next
