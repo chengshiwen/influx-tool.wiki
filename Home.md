@@ -99,7 +99,7 @@ Flags:
 - `-f, --force`: 在没有提示的情况下强制压缩，默认弹出提示
 - `-w, --worker`: 压缩的并发 worker 数量，默认为 `0` (无限制)，非 0 时该值越大压缩越快
 
-### 导出命令
+## 导出命令
 
 导出持久化 tsm 文件为 InfluxDB line protocol 格式
 
@@ -140,7 +140,9 @@ Flags:
 - `-l, --lponly`: 只导出 line protocol 格式，不包括 DDL 和 DML 注释，默认为 `false`
 - `-c, --compress`: 压缩输出文件，默认为 `false`
 
-### 导入命令
+## 导入命令
+
+导入一个先前的导出文件
 
 ```
 $ influx-tool import --help
@@ -278,16 +280,16 @@ Flags:
 9. 启动所有新集群的 influxdb 实例
 10. 验证数据完整性，例如每个 db 对应的 measurement 数量是否新老一致，挑选 1 个 measurement 检查时间跨度是否一致等
 
-### 发版日志
+## 发版日志
 
-#### v0.3.0
+### v0.3.0
 
 - 添加 export 命令
 - 添加 import 命令
 - export 命令: 支持 --measurement 和 --regexp-measurement 用于导出特定 measurement
 - transfer 命令: 修复 slice bounds out of range in series_cursor next
 
-#### v0.2.0
+### v0.2.0
 
 - 添加 cleanup 命令
 - 添加 compact 命令
