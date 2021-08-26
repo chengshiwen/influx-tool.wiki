@@ -242,17 +242,17 @@ Flags:
 我们要迁移到新的 influxdb 集群，假设第一个 circle 有 4 个 influxdb，迁移的数据库名称为 db，默认的保留策略为 autogen，数据全部迁移，假设用 8 个 worker 线程同时迁移，则需要执行以下命令：
 
 ```bash
-./influx-tools transfer -source-dir /data/source-1/influxdb -target-dir /data/target/influxdb -database db -node-total 4 -worker 8
-./influx-tools transfer -source-dir /data/source-2/influxdb -target-dir /data/target/influxdb -database db -node-total 4 -worker 8
-./influx-tools transfer -source-dir /data/source-3/influxdb -target-dir /data/target/influxdb -database db -node-total 4 -worker 8
+./influx-tool transfer --source-dir /data/source-1/influxdb --target-dir /data/target/influxdb --database db --node-total 4 --worker 8
+./influx-tool transfer --source-dir /data/source-2/influxdb --target-dir /data/target/influxdb --database db --node-total 4 --worker 8
+./influx-tool transfer --source-dir /data/source-3/influxdb --target-dir /data/target/influxdb --database db --node-total 4 --worker 8
 
-./influx-tools compact -path /data/target/influxdb-0/data/db/autogen -force -worker 8
-./influx-tools compact -path /data/target/influxdb-1/data/db/autogen -force -worker 8
-./influx-tools compact -path /data/target/influxdb-2/data/db/autogen -force -worker 8
-./influx-tools compact -path /data/target/influxdb-3/data/db/autogen -force -worker 8
+./influx-tool compact --path /data/target/influxdb-0/data/db/autogen --force --worker 8
+./influx-tool compact --path /data/target/influxdb-1/data/db/autogen --force --worker 8
+./influx-tool compact --path /data/target/influxdb-2/data/db/autogen --force --worker 8
+./influx-tool compact --path /data/target/influxdb-3/data/db/autogen --force --worker 8
 ```
 
-前 3 条命令将老的 3 个 influxdb 数据迁移到 `/data/target/influxdb` 目录下，生成以下 4 个新的 influxdb 数据目录，其顺序和 `proxy.json` 中对应的 backends 顺序一致（以下目录仅为参考，以实际目录为准）：
+前 3 条命令将老的 3 个 influxdb 数据迁移到 `/data/target/influxdb` 目录下，生成以下 4 个新的 influxdb 数据目录（目录名称为 `{target-dir}-{序号}`，其中 `序号` 的范围为 `[0, {node-total})`，共 `{node-total}` 个），其顺序和 `proxy.json` 中对应的 backends 顺序一致（以下目录仅为参考，以实际目录为准）：
 
 ```
 /data/target/influxdb-0
