@@ -269,7 +269,7 @@ Flags:
 
 ### 注意事项
 
-influx-tool 可以用于 influx-proxy 及 influxdb 集群的动态扩缩容、重新平衡、故障恢复、数据同步、数据清理等，需要停止 influx-proxy 和 influxdb 集群，根据实际情况有以下两个方案：
+influx-tool 可以用于 influx-proxy 及 influxdb 集群的动态扩缩容、重新平衡、故障恢复、数据同步等，需要停止 influx-proxy 和 influxdb 集群，根据实际情况有以下两个方案：
 
 - **方案一**：使用 `influx-tool transfer` 命令进行迁移，无须 influxdb 运行，具有很高的性能：2-4 GB/min（以实际环境为准）
   - **特性**：[influx-tool](https://github.com/chengshiwen/influx-tool) transfer 将直接读取 influxdb 实例的持久化文件进行迁移，并非基于 http 接口进行数据并行查询和写入，因此具有很高的性能
@@ -280,20 +280,20 @@ influx-tool 可以用于 influx-proxy 及 influxdb 集群的动态扩缩容、�
 
 ## 发版日志
 
-### v0.3.1
+### [v0.3.1](https://github.com/chengshiwen/influx-tool/releases/tag/v0.3.1)
 
 - 优化所有命令
 - 支持 darwin/arm64 版本
 - 升级依赖库，解决安全问题
 
-### v0.3.0
+### [v0.3.0](https://github.com/chengshiwen/influx-tool/releases/tag/v0.3.0)
 
 - 添加 export 命令
 - 添加 import 命令
 - export 命令: 支持 --measurement 和 --regexp-measurement 用于导出特定 measurement
 - transfer 命令: 修复 slice bounds out of range in series_cursor next
 
-### v0.2.0
+### [v0.2.0](https://github.com/chengshiwen/influx-tool/releases/tag/v0.2.0)
 
 - 添加 cleanup 命令
 - 添加 compact 命令
