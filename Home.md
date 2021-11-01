@@ -1,4 +1,4 @@
-# Influx Tool 说明文档 v0.3.0
+# Influx Tool 说明文档 v0.3.1
 
 Influx Tool 是 [InfluxDB](https://docs.influxdata.com/influxdb/v1.8/) 和 [Influx Proxy](https://github.com/chengshiwen/influx-proxy) 的工具集合，提供高性能的数据迁移（如扩缩容、重新平衡）、数据清理、数据压缩等工具命令
 
@@ -267,20 +267,24 @@ Flags:
 
 当第 1 个 circle 迁移完成后，第 2 个 circle 如果 backend 数量和第 1 个 circle 一致，则直接复制第 1 个 circle 的所有 influxdb 持久化数据到第 2 个 circle 即可
 
-### 迁移流程
+### 注意事项
 
-1. 搭建好新的 influx-proxy 和 influxdb 集群，要求 influx-proxy 的 `hash_key` 为 `idx`
-2. 启动新集群并验证 influx-proxy 的 `/health` 接口，检查集群是否健康
-3. 停止新集群的所有 influxdb 实例，并且删除对应的数据持久化目录（包含 meta, data, wal 的目录），但不要停止 influx-proxy
-4. 修改数据源配置的老 influx-proxy 地址为新的 influx-proxy 的地址，数据将写入到新的集群，这些数据会被新 influx-proxy 缓存到本地（如果能停止数据源则最好，可以保证绝对不丢数据）
-5. 确保老集群的 influx-proxy 的 data 目录下，所有 .dat 文件大小已经为 0
-6. 停止老集群的所有 influx-proxy 和 influxdb 实例
-7. 执行数据迁移，参考使用示例
-8. 将迁移生成后的目录移动到新集群对应 influxdb 实例的数据持久化目录
-9. 启动所有新集群的 influxdb 实例
-10. 验证数据完整性，例如每个 db 对应的 measurement 数量是否新老一致，挑选 1 个 measurement 检查时间跨度是否一致等
+influx-tool 可以用于 influx-proxy 及 influxdb 集群的动态扩缩容、重新平衡、故障恢复、数据同步、数据清理等，需要停止 influx-proxy 和 influxdb 集群，根据实际情况有以下两个方案：
+
+- **方案一**：使用 `influx-tool transfer` 命令进行迁移，无须 influxdb 运行，具有很高的性能：2-4 GB/min（以实际环境为准）
+  - **特性**：[influx-tool](https://github.com/chengshiwen/influx-tool) transfer 将直接读取 influxdb 实例的持久化文件进行迁移，并非基于 http 接口进行数据并行查询和写入，因此具有很高的性能
+  - **存在问题**：要求 influxdb 必须停止运行，且迁移的 measurement 和 tags 不能包含特殊字符 `,`(逗号)、` `(空格)、`=`(等号)，否则会被丢弃；对于丢弃的 measurement，可以考虑性能较低的方案二
+- **方案二**：使用 `influx-tool export` 命令导出数据，再使用 `influx-tool import` 或 `influx -import -path` 导入到 influx proxy
+  - **存在问题**：此方案通过扫描磁盘文件导出，再通过 http 接口导入，导入性能较低、但整体性能高于 rebalance 操作，适合少部分数据的情形
+  - **支持特性**：[influx-tool](https://github.com/chengshiwen/influx-tool) export 支持 `--measurement` 和 `--regexp-measurement` 导出特定 measurement，选项可以设置多次
 
 ## 发版日志
+
+### v0.3.1
+
+- 优化所有命令
+- 支持 darwin/arm64 版本
+- 升级依赖库，解决安全问题
 
 ### v0.3.0
 
