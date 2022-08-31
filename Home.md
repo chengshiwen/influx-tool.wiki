@@ -15,6 +15,7 @@ Usage:
 Available Commands:
   cleanup     Cleanup measurements with regexp
   compact     Compact the all shards fully
+  completion  Generate the autocompletion script for the specified shell
   export      Export tsm files into InfluxDB line protocol format
   help        Help about any command
   import      Import a previous export from file
@@ -279,6 +280,13 @@ influx-tool 可以用于 influx-proxy 及 influxdb 集群的动态扩缩容、�
   - **支持特性**：`influx-tool export` 支持 `--measurement` 和 `--regexp-measurement` 导出特定 measurement，选项可以设置多次
 
 ## 发版日志
+
+### [v0.3.2](https://github.com/chengshiwen/influx-tool/releases/tag/v0.3.2)
+
+- 修复 transfer 命令 --target-dir 选项以 `/` 结尾的问题
+- 修复 export 命令多个 retention policy 导出的问题，请参考官方 https://github.com/influxdata/influxdb/pull/23197
+- 支持 linux/arm64 版本
+- 升级依赖库，解决安全问题
 
 ### [v0.3.1](https://github.com/chengshiwen/influx-tool/releases/tag/v0.3.1)
 
