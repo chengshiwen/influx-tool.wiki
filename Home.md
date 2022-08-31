@@ -1,4 +1,4 @@
-# Influx Tool 说明文档 v0.3.1
+# Influx Tool 说明文档 v0.3.2
 
 Influx Tool 是 [InfluxDB](https://docs.influxdata.com/influxdb/v1.8/) 和 [Influx Proxy](https://github.com/chengshiwen/influx-proxy) 的工具集合，提供高性能的数据迁移（如扩缩容、重新平衡）、数据清理、数据压缩等工具命令
 
