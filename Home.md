@@ -1,4 +1,4 @@
-# Influx Tool 说明文档 v0.3.2
+# Influx Tool 说明文档 v0.4.0
 
 Influx Tool 是 [InfluxDB](https://docs.influxdata.com/influxdb/v1.8/) 和 [Influx Proxy](https://github.com/chengshiwen/influx-proxy) 的工具集合，提供高性能的数据迁移（如扩缩容、重新平衡）、数据清理、数据压缩等工具命令
 
@@ -16,7 +16,9 @@ Available Commands:
   cleanup     Cleanup measurements with regexp
   compact     Compact the all shards fully
   completion  Generate the autocompletion script for the specified shell
+  deletetsm   Delete a measurement from a raw tsm file
   export      Export tsm files into InfluxDB line protocol format
+  hashdist    Hash distribution calculation
   help        Help about any command
   import      Import a previous export from file
   transfer    Transfer influxdb persist data on disk from one to another
@@ -100,6 +102,29 @@ Flags:
 - `-f, --force`: 在没有提示的情况下强制压缩，默认弹出提示
 - `-w, --worker`: 压缩的并发 worker 数量，默认为 `0` (无限制)，非 0 时该值越大压缩越快
 
+## 删除 TSM 命令
+
+```
+$ influx-tool deletetsm --help
+
+Delete a measurement from a raw tsm file
+
+Usage:
+  influx-tool deletetsm [flags] path...
+
+Flags:
+  -m, --measurement string   the name of the measurement to remove
+  -s, --sanitize             remove all keys with non-printable unicode characters (default: false)
+  -v, --verbose              enable verbose logging (default: false)
+  -h, --help                 help for deletetsm
+```
+
+选项说明
+
+- `-m, --measurement`: 要删除的 measurement 名称
+- `-s, --sanitize`: 删除所有带有不可打印的 unicode 字符的 key（key 包含 measurement 和所有 tag 的键值对）
+- `-v, --verbose`: 启用详细日志记录，默认为 `false`
+
 ## 导出命令
 
 导出持久化 tsm 文件为 InfluxDB line protocol 格式
@@ -140,6 +165,39 @@ Flags:
 - `-E, --end`: 迁移数据的结束时间，RFC3339 格式(如 `2017-12-08T00:00:00.00Z` 和 `2017-12-08T00:08:00.00+08:00`)，可选
 - `-l, --lponly`: 只导出 line protocol 格式，不包括 DDL 和 DML 注释，默认为 `false`
 - `-c, --compress`: 压缩输出文件，默认为 `false`
+
+## 哈希分布命令
+
+```
+$ influx-tool hashdist --help
+
+Hash distribution calculation
+
+Usage:
+  influx-tool hashdist [flags]
+
+Flags:
+  -n, --node-total int       total number of node in a circle (default 1)
+  -k, --hash-key string      hash key for influx proxy: idx, exi or template containing %idx (default "idx")
+  -K, --shard-key string     shard key for influx proxy, which containing %db or %mm (default "%db,%mm")
+  -d, --database string      database name, note that --file cannot be specified when --database specified
+  -m, --measurement string   measurement name, note that --file cannot be specified when --measurement specified
+  -s, --separator string     separator character to separate each line in the file (default ",")
+  -f, --file string          path to the file to read, format of each line is like 'db,mm' separated by a separator
+  -D, --dist string          '-' for standard out or the distribution file to write to when --file specified (default "./dist")
+  -h, --help                 help for hashdist
+```
+
+选项说明
+
+- `-n, --node-total`: circle 中的 influxdb 节点的总数量，默认为 `1`
+- `-k, --hash-key`: influx proxy 的 hash key: `idx`，`exi` 或包含 `%idx` 的模板，例如 `backend-%idx`，默认为 `idx`
+- `-K, --shard-key`: influx proxy 的 shard key，是包含 `%db` 或 `%mm` 的模板，例如 `shard-%db-%mm`，默认为 `%db,%mm`
+- `-d, --database`: 数据库名称，注意当指定 `--database` 时则不能指定 `--file`
+- `-m, --measurement`: measurement 名称，注意当指定 `--measurement` 时则不能指定 `--file`
+- `-s, --separator`: 分隔符，用于分隔 `--file` 指定文件中的每一行字符串，默认为 `,`
+- `-f, --file`: 读取文件的路径，文件中的每一行字符串格式形如 `db,mm`，即 database、分隔符、measurement
+- `-D, --dist`: 输出的分布文件，`-` 表示 `stdout`，默认为 `./dist`
 
 ## 导入命令
 
@@ -203,7 +261,8 @@ Flags:
       --skip-tsi                  skip building TSI index on disk (default: false)
   -n, --node-total int            total number of node in target circle (default 1)
   -i, --node-index intset         index of node in target circle delimited by comma, [0, node-total) (default: all)
-  -k, --hash-key string           hash key for influx proxy, valid options are idx or exi (default "idx")
+  -k, --hash-key string           hash key for influx proxy: idx, exi or template containing %idx (default "idx")
+  -K, --shard-key string          shard key for influx proxy, which containing %db or %mm (default "%db,%mm")
   -h, --help                      help for transfer
 ```
 
@@ -221,12 +280,13 @@ Flags:
 - `--skip-tsi`: 跳过构建磁盘的 TSI 索引，当 `index-version = inmem` 时需要开启此选项，默认为 `false`
 - `-n, --node-total`: 需要迁移的目标 circle 中的 influxdb 节点的总数量，默认为 `1`
 - `-i, --node-index`: 需要迁移的目标 circle 中的 influxdb 节点的指定索引，以英文逗号分隔，要求范围 `[0, node-total)`，默认为所有
-- `-k, --hash-key`: influx proxy 的 hash key，可选项为 `idx` 或 `exi`，默认为 `idx`
+- `-k, --hash-key`: influx proxy 的 hash key: `idx`，`exi` 或包含 `%idx` 的模板，例如 `backend-%idx`，默认为 `idx`
+- `-K, --shard-key`: influx proxy 的 shard key，是包含 `%db` 或 `%mm` 的模板，例如 `shard-%db-%mm`，默认为 `%db,%mm`
 
 ### 迁移要求
 
 - 停止所有 influxdb 实例
-- 迁移后的 [influx-proxy](https://github.com/chengshiwen/influx-proxy) 版本 >= 2.4.7，建议使用最新版本 [2.5.9](https://github.com/chengshiwen/influx-proxy/releases/tag/v2.5.9)，要求 `hash_key` 为 `idx` 或 `exi`
+- 迁移后的 [influx-proxy](https://github.com/chengshiwen/influx-proxy) 版本 >= 2.4.7，建议使用最新版本 [2.5.x](https://github.com/chengshiwen/influx-proxy/releases)，要求 `hash_key` 为 `idx` 或 `exi`
 
 ### 使用示例
 
@@ -281,6 +341,15 @@ influx-tool 可以用于 influx-proxy 及 influxdb 集群的动态扩缩容、�
 
 ## 发版日志
 
+### [v0.4.0](https://github.com/chengshiwen/influx-tool/releases/tag/v0.4.0)
+
+- 修复 cleanup 命令中 measurement 转义问题
+- 修复 transfer 命令中指定 `--hash-key=exi` 时导致 hash 分配不生效问题
+- 支持 transfer 命令中自定义 `--hash-key` 模板，例如 `backend-%idx`
+- 支持 transfer 命令中自定义 `--shard-key` 模板，例如 `shard-%db-%mm`
+- 添加 hashdist 命令，用于哈希分布计算
+- 添加 deletetsm 命令，用于从原始 tsm 文件中删除 measurement
+
 ### [v0.3.2](https://github.com/chengshiwen/influx-tool/releases/tag/v0.3.2)
 
 - 修复 transfer 命令 --target-dir 选项以 `/` 结尾的问题
@@ -296,14 +365,14 @@ influx-tool 可以用于 influx-proxy 及 influxdb 集群的动态扩缩容、�
 
 ### [v0.3.0](https://github.com/chengshiwen/influx-tool/releases/tag/v0.3.0)
 
-- 添加 export 命令
-- 添加 import 命令
+- 添加 export 命令，用于将 tsm 文件导出为 InfluxDB 行协议格式
+- 添加 import 命令，用于从文件导入先前导出的内容
 - export 命令: 支持 --measurement 和 --regexp-measurement 用于导出特定 measurement
 - transfer 命令: 修复 slice bounds out of range in series_cursor next
 
 ### [v0.2.0](https://github.com/chengshiwen/influx-tool/releases/tag/v0.2.0)
 
-- 添加 cleanup 命令
-- 添加 compact 命令
-- 添加 transfer 命令
+- 添加 cleanup 命令，用于清理 measurement，支持正则表达式
+- 添加 compact 命令，用于完全压缩所有分片
+- 添加 transfer 命令，用于将磁盘上的 influxdb 持久数据从一个磁盘迁移到另一个磁盘
 - transfer 命令: 修复 panic: keys must be added in sorted order
