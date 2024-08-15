@@ -1,4 +1,4 @@
-# Influx Tool 说明文档 v0.4.0
+# Influx Tool 说明文档 v0.4.1
 
 Influx Tool 是 [InfluxDB](https://docs.influxdata.com/influxdb/v1.8/) 和 [Influx Proxy](https://github.com/chengshiwen/influx-proxy) 的工具集合，提供高性能的数据迁移（如扩缩容、重新平衡）、数据清理、数据压缩等工具命令
 
@@ -177,10 +177,13 @@ Usage:
   influx-tool hashdist [flags]
 
 Flags:
+  -v, --version string       influxdb version: v1, v2 (default "v1")
   -n, --node-total int       total number of node in a circle (default 1)
-  -k, --hash-key string      hash key for influx proxy: idx, exi or template containing %idx (default "idx")
-  -K, --shard-key string     shard key for influx proxy, which containing %db or %mm (default "%db,%mm")
-  -d, --database string      database name, note that --file cannot be specified when --database specified
+  -k, --hash-key string      hash key for influx proxy: idx, exi or template containing %idx (v1 default "idx", v2 default "%idx")
+  -K, --shard-key string     shard key for influx proxy, which containing %org, %bk, %db or %mm (v1 default "%db,%mm", v2 default "%org,%bk,%mm")
+  -o, --org string           org name under influxdb v2, note that --file cannot be specified when --org specified
+  -b, --bucket string        bucket name under influxdb v2, note that --file cannot be specified when --bucket specified
+  -d, --database string      database name under influxdb v1, note that --file cannot be specified when --database specified
   -m, --measurement string   measurement name, note that --file cannot be specified when --measurement specified
   -s, --separator string     separator character to separate each line in the file (default ",")
   -f, --file string          path to the file to read, format of each line is like 'db,mm' separated by a separator
@@ -190,10 +193,13 @@ Flags:
 
 选项说明
 
+- `-v, --version`: influxdb 版本：v1, v2，默认为 `v1`
 - `-n, --node-total`: circle 中的 influxdb 节点的总数量，默认为 `1`
-- `-k, --hash-key`: influx proxy 的 hash key: `idx`，`exi` 或包含 `%idx` 的模板，例如 `backend-%idx`，默认为 `idx`
-- `-K, --shard-key`: influx proxy 的 shard key，是包含 `%db` 或 `%mm` 的模板，例如 `shard-%db-%mm`，默认为 `%db,%mm`
-- `-d, --database`: 数据库名称，注意当指定 `--database` 时则不能指定 `--file`
+- `-k, --hash-key`: influx proxy 的 hash key: `idx`，`exi` 或包含 `%idx` 的模板，例如 `backend-%idx`，v1 默认为 `idx`，v2 默认为 `%idx`
+- `-K, --shard-key`: influx proxy 的 shard key，是包含 `%org`，`%bk`，`%db` 或 `%mm` 的模板，例如 `shard-%db-%mm`，v1 默认为 `%db,%mm`，v2 默认为 `%org,%bk,%mm`
+- `-o, --org`: org 名称，适用 influxdb v2，注意当指定 `--org` 时则不能指定 `--file`
+- `-b, --bucket`: bucket 名称，适用 influxdb v2，注意当指定 `--bucket` 时则不能指定 `--file`
+- `-d, --database`: database 名称，适用 influxdb v1，注意当指定 `--database` 时则不能指定 `--file`
 - `-m, --measurement`: measurement 名称，注意当指定 `--measurement` 时则不能指定 `--file`
 - `-s, --separator`: 分隔符，用于分隔 `--file` 指定文件中的每一行字符串，默认为 `,`
 - `-f, --file`: 读取文件的路径，文件中的每一行字符串格式形如 `db,mm`，即 database、分隔符、measurement
@@ -286,7 +292,7 @@ Flags:
 ### 迁移要求
 
 - 停止所有 influxdb 实例
-- 迁移后的 [influx-proxy](https://github.com/chengshiwen/influx-proxy) 版本 >= 2.4.7，建议使用最新版本 [2.5.x](https://github.com/chengshiwen/influx-proxy/releases)，要求 `hash_key` 为 `idx` 或 `exi`
+- 迁移后的 [influx-proxy](https://github.com/chengshiwen/influx-proxy) 版本 >= 2.4.7，建议使用最新版本 [2.5.x](https://github.com/chengshiwen/influx-proxy/releases)，要求 `hash_key` 为 `idx`，`exi` 或包含 `%idx` 的模板
 
 ### 使用示例
 
@@ -340,6 +346,10 @@ influx-tool 可以用于 influx-proxy 及 influxdb 集群的动态扩缩容、�
   - **支持特性**：`influx-tool export` 支持 `--measurement` 和 `--regexp-measurement` 导出特定 measurement，选项可以设置多次
 
 ## 发版日志
+
+### [v0.4.1](https://github.com/chengshiwen/influx-tool/releases/tag/v0.4.1)
+
+- hashdist 命令新增 `--version`、`--org`、`--bucket` 选项，支持 [InfluxDB Proxy v3](https://github.com/chengshiwen/influx-proxy/tree/influxdb-v2) ([Release v3.0.0](https://github.com/chengshiwen/influx-proxy/releases/tag/v3.0.0)) 和 [InfluxDB v2](https://docs.influxdata.com/influxdb/v2/)
 
 ### [v0.4.0](https://github.com/chengshiwen/influx-tool/releases/tag/v0.4.0)
 
